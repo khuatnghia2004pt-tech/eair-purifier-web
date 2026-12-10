@@ -42,12 +42,14 @@ let started = false, lastRx = 0;
 async function start(user, profile) {
   if (started) return; started = true;
   const sel = $("#dev-sel");
-  $("#btn-addev").onclick = () => openClaim({uid: user.uid, role: profile.role, onDone: () => location.reload()});
+  const claimOpts = {uid: user.uid, role: profile.role, email: user.email || "", emailVerified: !!user.emailVerified,
+    onDone: () => location.reload(), onLogout: () => signOut(auth)};
+  $("#btn-addev").onclick = () => openClaim(claimOpts);
   const ids = await listDevices(user.uid, profile.role);
   if (!ids.length) {
     initNotifications(() => {}, user.uid);
     setConn("Chưa ghép thiết bị", "off"); sel.classList.add("hidden");
-    openClaim({uid: user.uid, role: profile.role, required: true, onDone: () => location.reload()});
+    openClaim({...claimOpts, required: true});
     return;
   }
 
