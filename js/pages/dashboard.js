@@ -23,6 +23,8 @@ import * as energy from "../widgets/energy.js";
 import * as reliability from "../widgets/reliability.js";
 import * as forecast from "../widgets/forecast.js";
 import {apiGet} from "../core/api.js";
+import * as rooms from "../widgets/rooms.js";
+import {deviceLabel} from "../core/rooms-config.js";
 
 onAuthStateChanged(auth, user => {
   if (!user) return location.replace("login.html");
@@ -42,20 +44,18 @@ let started = false, lastRx = 0;
 async function start(user, profile) {
   if (started) return; started = true;
   const sel = $("#dev-sel");
-  const claimOpts = {uid: user.uid, role: profile.role, email: user.email || "", emailVerified: !!user.emailVerified,
-    onDone: () => location.reload(), onLogout: () => signOut(auth)};
-  $("#btn-addev").onclick = () => openClaim(claimOpts);
+  $("#btn-addev").onclick = () => openClaim({uid: user.uid, role: profile.role, onDone: () => location.reload()});
   const ids = await listDevices(user.uid, profile.role);
   if (!ids.length) {
     initNotifications(() => {}, user.uid);
     setConn("Chưa ghép thiết bị", "off"); sel.classList.add("hidden");
-    openClaim({...claimOpts, required: true});
+    openClaim({uid: user.uid, role: profile.role, required: true, onDone: () => location.reload(), onLogout: () => signOut(auth)});
     return;
   }
 
   const dev = chosen(user.uid, ids);
   setDevice(dev); remember(user.uid, dev); window.eairCurrentDevice = dev;
-  sel.innerHTML = ids.map(id => `<option value="${id}" ${id === dev ? "selected" : ""}>📟 ${id}</option>`).join("");
+  sel.innerHTML = ids.map(id => `<option value="${id}" ${id === dev ? "selected" : ""}>📟 ${deviceLabel(id)}</option>`).join("");
   sel.classList.toggle("hidden", ids.length < 2);
   sel.onchange = () => { remember(user.uid, sel.value); window.eairCurrentDevice = sel.value; location.reload(); };
 
@@ -63,6 +63,7 @@ async function start(user, profile) {
   pm.render($("#card-pm"), $("#card-pmbar")); fan.render($("#card-fan")); ai.render($("#card-ai"));
   smart.render($("#card-smart")); health.render($("#card-health"));
   ana.render($("#card-chart"), $("#card-set"), $("#card-stat"), $("#card-lib"));
+  rooms.render($("#card-rooms"), ids, dev, id => { remember(user.uid, id); window.eairCurrentDevice = id; location.reload(); });
   building.render($("#card-building")); energy.render($("#card-energy"));
   reliability.render($("#card-reliability")); forecast.render($("#card-forecast"));
   const show = initSidebar();
