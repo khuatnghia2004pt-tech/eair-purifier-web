@@ -7,7 +7,7 @@ const ROOMS = [
   {id:"fan",   icon:"fan",   name:"Điều khiển quạt", sensors:[["fan","Quạt PWM"]]},
   {id:"ai",    icon:"ai",    name:"Trợ lý AI", sensors:[["assistant","Trò chuyện"]]},
   {id:"chart", icon:"chart", name:"Phân tích", sensors:[["chart","Biểu đồ cảm biến"],["smart","Fuzzy / Adaptive & học thói quen"],["settings","Ngưỡng AI"],["stats","Thống kê tuần"],["health","Sức khỏe cảm biến"],["forecast","Đánh giá dự báo 15/30 phút"]]},
-  {id:"building", icon:"home", name:"Tòa nhà", sensors:[["building","So sánh phòng & AQS"]]},
+  {id:"building", icon:"home", name:"Tòa nhà", sensors:[["rooms","Các phòng (Firebase)"],["building","So sánh phòng & AQS"]]},
   {id:"energy", icon:"fan", name:"Năng lượng", sensors:[["energy","Điện năng quạt AUTO/FIXED"]]},
   {id:"network", icon:"data", name:"Truyền thông", sensors:[["reliability","MQTT & mất gói"]]},
   {id:"data",  icon:"data",  name:"Thư viện dữ liệu", sensors:[["library","Xuất dữ liệu"]]}
